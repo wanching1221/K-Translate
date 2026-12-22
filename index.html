@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="韓語翻譯手帳" />
+  <title>韓語翻譯手帳｜中韓雙向字典</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-cream: #fbf7f2;
+      --card-bg: #fffdf9;
+      --soft-beige: #f3ece2;
+      --accent-coral: #e59882;
+      --accent-coral-dark: #d27d65;
+      --accent-sage: #8da399;
+      --text-main: #4a3f38;
+      --text-muted: #8a7b70;
+      --border-soft: #e6dbd0;
+      --shadow-soft: 0 8px 24px rgba(107, 84, 67, 0.08);
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-cream);
+      background-image: radial-gradient(#e7ddd1 1px, transparent 1px);
+      background-size: 20px 20px;
+      color: var(--text-main);
+      font-family: "Noto Sans TC", "Noto Sans KR", -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      padding: 16px 16px 96px;
+      position: relative;
+    }
+
+    /* 頂部標題區 */
+    .header {
+      text-align: center;
+      padding: 10px 0 16px;
+    }
+
+    .header-badge {
+      display: inline-block;
+      background: #f6e7e1;
+      color: var(--accent-coral-dark);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+      letter-spacing: 0.5px;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--text-main);
+      letter-spacing: 1px;
+    }
+
+    .header p {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* 頁面切換 */
+    .tab-page {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+    .tab-page.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 卡片基礎樣式 */
+    .card {
+      background: var(--card-bg);
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-soft);
+      margin-bottom: 16px;
+    }
+
+    /* 語言切換列 */
+    .lang-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--soft-beige);
+      border-radius: var(--radius-md);
+      padding: 6px;
+      margin-bottom: 14px;
+    }
+
+    .lang-pill {
+      flex: 1;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+      padding: 8px 6px;
+    }
+
+    .swap-btn {
+      background: var(--card-bg);
+      border: 1.5px solid var(--border-soft);
+      color: var(--accent-coral-dark);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .swap-btn:active {
+      transform: rotate(180deg) scale(0.92);
+      background: #faeae5;
+    }
+
+    /* 輸入區 */
+    .input-wrap {
+      position: relative;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 105px;
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 14px 36px 14px 14px;
+      font-size: 16px;
+      line-height: 1.5;
+      color: var(--text-main);
+      background: #fff;
+      resize: none;
+      outline: none;
+      font-family: inherit;
+      transition: border-color 0.2s ease;
+    }
+
+    textarea:focus {
+      border-color: var(--accent-coral);
+    }
+
+    .clear-input-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: none;
+      background: #eee4d8;
+      color: var(--text-muted);
+      font-size: 14px;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .translate-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .btn-primary {
+      flex: 1;
+      background: var(--accent-coral);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 13px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(229, 152, 130, 0.35);
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+      background: var(--accent-coral-dark);
+    }
+
+    .btn-secondary {
+      background: var(--soft-beige);
+      color: var(--text-main);
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* 翻譯結果卡 */
+    .result-card {
+      position: relative;
+      display: none;
+      background: linear-gradient(180deg, #fffdf9 0%, #fcf4ec 100%);
+    }
+    .result-card.show {
+      display: block;
+    }
+
+    .result-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .source-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #e7f0eb;
+      color: #537265;
+    }
+    .source-tag.online {
+      background: #faeae5;
+      color: var(--accent-coral-dark);
+    }
+
+    .fav-btn {
+      background: #fff;
+      border: 1.5px solid var(--border-soft);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.2s ease;
+    }
+
+    .fav-btn.active {
+      background: #fff0ec;
+      border-color: var(--accent-coral);
+      color: var(--accent-coral-dark);
+    }
+
+    .result-text {
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.45;
+      color: var(--text-main);
+      margin: 6px 0;
+      word-break: break-word;
+    }
+
+    .romanization {
+      font-size: 13px;
+      color: var(--accent-coral-dark);
+      background: rgba(255, 255, 255, 0.7);
+      padding: 6px 10px;
+      border-radius: 10px;
+      margin: 8px 0;
+      display: inline-block;
+    }
+
+    .tip-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: #fff;
+      border-left: 4px solid var(--accent-sage);
+      border-radius: 0 10px 10px 0;
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* 雙速發音按鈕區 */
+    .audio-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .audio-btn {
+      flex: 1;
+      border: 1.5px solid var(--border-soft);
+      background: #fff;
+      color: var(--text-main);
+      border-radius: var(--radius-sm);
+      padding: 10px 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .audio-btn:active {
+      background: #faeae5;
+      border-color: var(--accent-coral);
+      transform: scale(0.97);
+    }
+
+    .audio-btn.slow {
+      color: #537265;
+      border-color: #cfe0d8;
+      background: #f4f9f6;
+    }
+
+    /* 常用快捷標籤 */
+    .quick-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin: 4px 0 10px;
+    }
+
+    .chip-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      background: var(--soft-beige);
+      border: 1px solid var(--border-soft);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 13px;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .chip:active {
+      background: #faeae5;
+    }
+
+    /* 清單（收藏本與歷史紀錄） */
+    .list-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding: 0 4px;
+    }
+
+    .list-header h2 {
+      margin: 0;
+      font-size: 17px;
+    }
+
+    .clear-all-btn {
+      background: none;
+      border: none;
+      color: var(--accent-coral-dark);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .entry-item {
+      background: var(--card-bg);
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 10px;
+      box-shadow: 0 4px 12px rgba(107, 84, 67, 0.04);
+    }
+
+    .entry-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .entry-src {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .entry-tgt {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 4px;
+      word-break: break-word;
+    }
+
+    .entry-rom {
+      font-size: 12px;
+      color: var(--accent-coral-dark);
+      margin-bottom: 6px;
+    }
+
+    .entry-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border-soft);
+    }
+
+    .entry-btns {
+      display: flex;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      border: 1px solid var(--border-soft);
+      background: var(--bg-cream);
+      color: var(--text-main);
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .mini-btn.slow {
+      background: #f2f8f5;
+      color: #537265;
+      border-color: #d3e2da;
+    }
+
+    .mini-btn.del {
+      color: #b46552;
+      background: #fdf2ef;
+      border-color: #f0cfc6;
+    }
+
+    .entry-time {
+      font-size: 11px;
+      color: #a7998e;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-muted);
+      background: var(--card-bg);
+      border: 1.5px dashed var(--border-soft);
+      border-radius: var(--radius-lg);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    /* 底部導覽列 */
+    .bottom-nav {
+      position: fixed;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 32px);
+      max-width: 448px;
+      background: rgba(255, 253, 249, 0.96);
+      backdrop-filter: blur(10px);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 999px;
+      padding: 6px;
+      display: flex;
+      box-shadow: 0 10px 26px rgba(95, 73, 57, 0.14);
+      z-index: 100;
+    }
+
+    .nav-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      border-radius: 999px;
+      padding: 10px 6px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: all 0.2s ease;
+    }
+
+    .nav-btn.active {
+      background: var(--accent-coral);
+      color: #fff;
+    }
+
+    /* 提示吐司 */
+    .toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-80px);
+      background: #4a3f38;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+      transition: transform 0.25s ease;
+      z-index: 200;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .loading-text {
+      color: var(--text-muted);
+      font-size: 14px;
+      padding: 10px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="toast" id="toast">已複製！</div>
+
+  <div class="app-container">
+    <div class="header">
+      <div class="header-badge">✿ 專屬韓語學習工具</div>
+      <h1>韓語翻譯手帳</h1>
+      <p>中韓雙向字典 · 雙速發音 · 隨身收藏複習</p>
+    </div>
+
+    <!-- 分頁 1：翻譯 -->
+    <section id="page-translate" class="tab-page active">
+      <div class="card">
+        <div class="lang-bar">
+          <div class="lang-pill" id="fromLangLabel">🇹🇼 中文</div>
+          <button class="swap-btn" id="swapBtn" title="切換翻譯方向">⇄</button>
+          <div class="lang-pill" id="toLangLabel">🇰🇷 韓文</div>
+        </div>
+
+        <div class="input-wrap">
+          <textarea id="inputText" placeholder="請輸入想查詢的中文詞彙或句子…"></textarea>
+          <button class="clear-input-btn" id="clearInputBtn" aria-label="清除">×</button>
+        </div>
+
+        <div class="translate-actions">
+          <button class="btn-primary" id="translateBtn">✨ 立即翻譯</button>
+          <button class="btn-secondary" id="pasteBtn">貼上</button>
+        </div>
+      </div>
+
+      <!-- 翻譯結果 -->
+      <div class="card result-card" id="resultCard">
+        <div class="result-top">
+          <span class="source-tag" id="sourceTag">離線精選字典</span>
+          <button class="fav-btn" id="favBtn">🤍 收藏</button>
+        </div>
+
+        <div class="result-text" id="resultText"></div>
+        <div class="romanization" id="romanizationBox" style="display:none;"></div>
+        <div class="tip-box" id="tipBox" style="display:none;"></div>
+
+        <div class="audio-row">
+          <button class="audio-btn" id="speakNormalBtn">🔊 正常語速</button>
+          <button class="audio-btn slow" id="speakSlowBtn">🐢 超慢速 (0.55x)</button>
+        </div>
+      </div>
+
+      <!-- 常用快捷詞 -->
+      <div class="card">
+        <div class="quick-title">💡 點一下快速查（內建離線字典）：</div>
+        <div class="chip-wrap" id="quickChips"></div>
+      </div>
+    </section>
+
+    <!-- 分頁 2：收藏本 -->
+    <section id="page-favorites" class="tab-page">
+      <div class="list-header">
+        <h2>❤️ 單字 / 句子收藏本 (<span id="favCount">0</span>)</h2>
+        <button class="clear-all-btn" id="clearFavBtn">清空收藏</button>
+      </div>
+      <div id="favoritesList"></div>
+    </section>
+
+    <!-- 分頁 3：歷史紀錄 -->
+    <section id="page-history" class="tab-page">
+      <div class="list-header">
+        <h2>🕒 歷史紀錄（最近 30 筆）</h2>
+        <button class="clear-all-btn" id="clearHistoryBtn">清空紀錄</button>
+      </div>
+      <div id="historyList"></div>
+    </section>
+  </div>
+
+  <!-- 底部導覽 -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="translate">🔤 翻譯</button>
+    <button class="nav-btn" data-tab="favorites">❤️ 收藏本</button>
+    <button class="nav-btn" data-tab="history">🕒 紀錄</button>
+  </nav>
+
+  <script>
+    // ===== 1. 內建離線精選字典（可隨時自行擴充） =====
+    const BUILTIN_DICT = [
+      { zh: "你好", ko: "안녕하세요", tip: "最通用的敬語問候，對長輩或陌生人都能用。" },
+      { zh: "謝謝", ko: "감사합니다", tip: "正式禮貌的「謝謝」；對親近的朋友可以說 고마워요。" },
+      { zh: "對不起", ko: "죄송합니다", tip: "較正式的道歉；日常小事不好意思也可說 미안해요。" },
+      { zh: "沒關係", ko: "괜찮아요", tip: "非常萬用！也可以用來婉拒別人或表達「還可以」。" },
+      { zh: "請給我水", ko: "물 좀 주세요", tip: "餐廳超實用！물 是水，좀 讓語氣更柔和禮貌。" },
+      { zh: "請幫我買飯", ko: "밥 사 주세요", tip: "表達「請請我吃飯 / 幫我買飯」。" },
+      { zh: "這個多少錢", ko: "이거 얼마예요?", tip: "逛街購物必備，이거 是口語的「這個」。" },
+      { zh: "好吃", ko: "맛있어요", tip: "尾音 ㅅ 遇母音會連音，聽起來像 ma-si-sseo-yo。" },
+      { zh: "辛苦了", ko: "수고하셨습니다", tip: "下班或事情完成時常說，對朋友可說 수고했어요。" },
+      { zh: "我想去韓國", ko: "한국에 가고 싶어요", tip: "-고 싶어요 是「想要……」的萬用句型。" },
+      { zh: "請說慢一點", ko: "천천히 말해 주세요", tip: "聽不懂對方講話時超好用！천천히 是慢慢地。" },
+      { zh: "洗手間在哪裡", ko: "화장실이 어디예요?", tip: "화장실 (化妝室) 就是洗手間、廁所。" },
+      { zh: "再見", ko: "안녕히 가세요", tip: "對「離開的人」說的再見；對留著的人說 안녕히 계세요。" },
+      { zh: "加油", ko: "화이팅", tip: "韓式加油，念作 hwa-i-ting，也可寫作 파이팅。" },
+      { zh: "我不知道", ko: "잘 모르겠어요", tip: "加上 잘 (好好地) 會讓「不知道」聽起來更委婉。" },
+      { zh: "今天天氣很好", ko: "오늘 날씨가 좋아요", tip: "오늘 (今天) + 날씨 (天氣) + 좋아요 (好)。" }
+    ];
+
+    // ===== 2. 韓文羅馬拼音轉換（簡明學習版） =====
+    const CHO = ["g","kk","n","d","tt","r","m","b","pp","s","ss","","j","jj","ch","k","t","p","h"];
+    const JUNG = ["a","ae","ya","yae","eo","e","yeo","ye","o","wa","wae","oe","yo","u","wo","we","wi","yu","eu","ui","i"];
+    const JONG = ["","k","k","k","n","n","n","t","l","l","l","l","l","l","l","l","m","p","p","t","t","ng","t","t","k","t","p","t"];
+
+    function toRomanization(text) {
+      if (!/[\uAC00-\uD7A3]/.test(text)) return "";
+      let out = "";
+      for (const ch of text) {
+        const code = ch.charCodeAt(0);
+        if (code >= 0xAC00 && code <= 0xD7A3) {
+          const offset = code - 0xAC00;
+          const cho = Math.floor(offset / 588);
+          const jung = Math.floor((offset % 588) / 28);
+          const jong = offset % 28;
+          out += CHO[cho] + JUNG[jung] + JONG[jong];
+        } else {
+          out += ch;
+        }
+      }
+      return out.trim();
+    }
+
+    // ===== 3. 狀態與儲存 =====
+    const STORAGE_FAV = "kr_notebook_favorites_v1";
+    const STORAGE_HIST = "kr_notebook_history_v1";
+    const MAX_HISTORY = 30;
+
+    let direction = "zh-to-ko"; // 或 "ko-to-zh"
+    let currentResult = null;
+    let favorites = JSON.parse(localStorage.getItem(STORAGE_FAV) || "[]");
+    let historyList = JSON.parse(localStorage.getItem(STORAGE_HIST) || "[]");
+
+    // ===== 4. DOM 元件 =====
+    const fromLangLabel = document.getElementById("fromLangLabel");
+    const toLangLabel = document.getElementById("toLangLabel");
+    const swapBtn = document.getElementById("swapBtn");
+    const inputText = document.getElementById("inputText");
+    const clearInputBtn = document.getElementById("clearInputBtn");
+    const translateBtn = document.getElementById("translateBtn");
+    const pasteBtn = document.getElementById("pasteBtn");
+    const resultCard = document.getElementById("resultCard");
+    const sourceTag = document.getElementById("sourceTag");
+    const favBtn = document.getElementById("favBtn");
+    const resultText = document.getElementById("resultText");
+    const romanizationBox = document.getElementById("romanizationBox");
+    const tipBox = document.getElementById("tipBox");
+    const speakNormalBtn = document.getElementById("speakNormalBtn");
+    const speakSlowBtn = document.getElementById("speakSlowBtn");
+    const quickChips = document.getElementById("quickChips");
+    const favCount = document.getElementById("favCount");
+    const favoritesList = document.getElementById("favoritesList");
+    const historyListEl = document.getElementById("historyList");
+    const clearFavBtn = document.getElementById("clearFavBtn");
+    const clearHistoryBtn = document.getElementById("clearHistoryBtn");
+    const toast = document.getElementById("toast");
+
+    // ===== 5. 工具函式 =====
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.remove("show"), 1800);
+    }
+
+    function formatTime(ts) {
+      const d = new Date(ts);
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const dd = String(d.getDate()).padStart(2, "0");
+      const hh = String(d.getHours()).padStart(2, "0");
+      const mi = String(d.getMinutes()).padStart(2, "0");
+      return `${mm}/${dd} ${hh}:${mi}`;
+    }
+
+    function saveData() {
+      localStorage.setItem(STORAGE_FAV, JSON.stringify(favorites));
+      localStorage.setItem(STORAGE_HIST, JSON.stringify(historyList));
+      favCount.textContent = favorites.length;
+    }
+
+    // 雙速韓語發音（使用手機內建 Web Speech API）
+    function speakKorean(text, rate = 1.0) {
+      if (!("speechSynthesis" in window)) {
+        showToast("此瀏覽器不支援語音播放");
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "ko-KR";
+      utter.rate = rate;
+      const voices = window.speechSynthesis.getVoices();
+      const koVoice = voices.find(v => v.lang.toLowerCase().includes("ko"));
+      if (koVoice) utter.voice = koVoice;
+      window.speechSynthesis.speak(utter);
+    }
+
+    // ===== 6. 翻譯邏輯（離線字典優先 + 線上 API 備援） =====
+    function lookupOffline(query, dir) {
+      const clean = query.trim().replace(/[？?！!。.,，]/g, "");
+      for (const item of BUILTIN_DICT) {
+        const src = dir === "zh-to-ko" ? item.zh : item.ko;
+        const cleanSrc = src.replace(/[？?！!。.,，]/g, "");
+        if (clean === cleanSrc) {
+          return {
+            src: query.trim(),
+            tgt: dir === "zh-to-ko" ? item.ko : item.zh,
+            koForAudio: item.ko,
+            tip: item.tip,
+            source: "offline"
+          };
+        }
+      }
+      return null;
+    }
+
+    async function doTranslate() {
+      const query = inputText.value.trim();
+      if (!query) {
+        showToast("請先輸入要翻譯的文字喔！");
+        return;
+      }
+
+      resultCard.classList.add("show");
+      resultText.innerHTML = `<span class="loading-text">正在翻找手帳與翻譯中…</span>`;
+      romanizationBox.style.display = "none";
+      tipBox.style.display = "none";
+
+      // 1. 先查離線字典
+      const offlineHit = lookupOffline(query, direction);
+      if (offlineHit) {
+        renderResult({
+          ...offlineHit,
+          dir: direction,
+          romanization: toRomanization(offlineHit.koForAudio),
+          time: Date.now()
+        });
+        return;
+      }
+
+      // 2. 離線沒有，改用 MyMemory 免費線上翻譯 API
+      try {
+        const langpair = direction === "zh-to-ko" ? "zh-TW|ko" : "ko|zh-TW";
+        const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(query)}&langpair=${langpair}`;
+        const res = await fetch(url);
+        const data = await res.json();
+        const translated = data?.responseData?.translatedText;
+
+        if (!translated) throw new Error("No translation");
+
+        const koForAudio = direction === "zh-to-ko" ? translated : query;
+        renderResult({
+          src: query,
+          tgt: translated,
+          koForAudio,
+          dir: direction,
+          romanization: toRomanization(koForAudio),
+          tip: "",
+          source: "online",
+          time: Date.now()
+        });
+      } catch (err) {
+        resultText.textContent = "目前無法連線翻譯，請確認網路或試試常用詞彙。";
+        sourceTag.textContent = "連線失敗";
+        sourceTag.className = "source-tag online";
+      }
+    }
+
+    function renderResult(item, addToHistory = true) {
+      currentResult = item;
+      resultCard.classList.add("show");
+
+      sourceTag.textContent = item.source === "offline" ? "📖 離線精選字典" : "🌐 線上即時翻譯";
+      sourceTag.className = item.source === "offline" ? "source-tag" : "source-tag online";
+
+      resultText.textContent = item.tgt;
+
+      if (item.romanization) {
+        romanizationBox.textContent = `發音對照：${item.romanization}`;
+        romanizationBox.style.display = "inline-block";
+      } else {
+        romanizationBox.style.display = "none";
+      }
+
+      if (item.tip) {
+        tipBox.textContent = `💡 小筆記：${item.tip}`;
+        tipBox.style.display = "block";
+      } else {
+        tipBox.style.display = "none";
+      }
+
+      updateFavBtnState();
+
+      if (addToHistory) {
+        // 避免連續重複，移至最前面並限制 30 筆
+        historyList = historyList.filter(h => !(h.src === item.src && h.tgt === item.tgt));
+        historyList.unshift(item);
+        if (historyList.length > MAX_HISTORY) {
+          historyList = historyList.slice(0, MAX_HISTORY);
+        }
+        saveData();
+        renderHistory();
+      }
+    }
+
+    function isFavorited(item) {
+      if (!item) return false;
+      return favorites.some(f => f.src === item.src && f.tgt === item.tgt);
+    }
+
+    function updateFavBtnState() {
+      if (isFavorited(currentResult)) {
+        favBtn.classList.add("active");
+        favBtn.innerHTML = "❤️ 已收藏";
+      } else {
+        favBtn.classList.remove("active");
+        favBtn.innerHTML = "🤍 收藏";
+      }
+    }
+
+    // ===== 7. 渲染清單（收藏本與紀錄） =====
+    function createEntryHTML(item, idx, type) {
+      const isFav = isFavorited(item);
+      const safeKo = (item.koForAudio || item.tgt).replace(/'/g, "\\'");
+      return `
+        <div class="entry-item">
+          <div class="entry-top">
+            <div>
+              <div class="entry-src">${item.src}</div>
+              <div class="entry-tgt">${item.tgt}</div>
+              ${item.romanization ? `<div class="entry-rom">${item.romanization}</div>` : ""}
+            </div>
+          </div>
+          <div class="entry-meta">
+            <div class="entry-btns">
+              <button class="mini-btn" onclick="speakKorean('${safeKo}', 1.0)">🔊 正常</button>
+              <button class="mini-btn slow" onclick="speakKorean('${safeKo}', 0.55)">🐢 慢速</button>
+              ${type === "history"
+                ? `<button class="mini-btn" onclick="toggleFavByIndex('history', ${idx})">${isFav ? "❤️ 已收" : "🤍 收藏"}</button>`
+                : `<button class="mini-btn del" onclick="removeFavorite(${idx})">移除</button>`
+              }
+            </div>
+            <span class="entry-time">${formatTime(item.time)}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderFavorites() {
+      favCount.textContent = favorites.length;
+      if (favorites.length === 0) {
+        favoritesList.innerHTML = `<div class="empty-state">收藏本還是空的唷！<br/>翻譯後點一下「🤍 收藏」，<br/>就能把常用單字和句子存進來複習。</div>`;
+        return;
+      }
+      favoritesList.innerHTML = favorites.map((item, idx) => createEntryHTML(item, idx, "fav")).join("");
+    }
+
+    function renderHistory() {
+      if (historyList.length === 0) {
+        historyListEl.innerHTML = `<div class="empty-state">還沒有翻譯紀錄。<br/>查過的內容會自動幫你保留最近 30 筆喔！</div>`;
+        return;
+      }
+      historyListEl.innerHTML = historyList.map((item, idx) => createEntryHTML(item, idx, "history")).join("");
+    }
+
+    window.toggleFavByIndex = function(type, idx) {
+      const item = type === "history" ? historyList[idx] : favorites[idx];
+      if (!item) return;
+      const existIdx = favorites.findIndex(f => f.src === item.src && f.tgt === item.tgt);
+      if (existIdx >= 0) {
+        favorites.splice(existIdx, 1);
+        showToast("已從收藏本移除");
+      } else {
+        favorites.unshift(item);
+        showToast("已加入收藏本 ❤️");
+      }
+      saveData();
+      updateFavBtnState();
+      renderFavorites();
+      renderHistory();
+    };
+
+    window.removeFavorite = function(idx) {
+      favorites.splice(idx, 1);
+      saveData();
+      updateFavBtnState();
+      renderFavorites();
+      renderHistory();
+      showToast("已移除收藏");
+    };
+
+    // ===== 8. 事件綁定 =====
+    swapBtn.addEventListener("click", () => {
+      direction = direction === "zh-to-ko" ? "ko-to-zh" : "zh-to-ko";
+      if (direction === "zh-to-ko") {
+        fromLangLabel.textContent = "🇹🇼 中文";
+        toLangLabel.textContent = "🇰🇷 韓文";
+        inputText.placeholder = "請輸入想查詢的中文詞彙或句子…";
+      } else {
+        fromLangLabel.textContent = "🇰🇷 韓文";
+        toLangLabel.textContent = "🇹🇼 中文";
+        inputText.placeholder = "請輸入想查詢的韓文單字或句子…";
+      }
+      showToast(direction === "zh-to-ko" ? "已切換為：中文 → 韓文" : "已切換為：韓文 → 中文");
+    });
+
+    inputText.addEventListener("input", () => {
+      clearInputBtn.style.display = inputText.value.length > 0 ? "flex" : "none";
+    });
+
+    clearInputBtn.addEventListener("click", () => {
+      inputText.value = "";
+      clearInputBtn.style.display = "none";
+      inputText.focus();
+    });
+
+    translateBtn.addEventListener("click", doTranslate);
+
+    inputText.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        doTranslate();
+      }
+    });
+
+    pasteBtn.addEventListener("click", async () => {
+      try {
+        const text = await navigator.clipboard.readText();
+        if (text) {
+          inputText.value = text;
+          clearInputBtn.style.display = "flex";
+          showToast("已貼上文字");
+        }
+      } catch {
+        showToast("請長按輸入框手動貼上");
+      }
+    });
+
+    favBtn.addEventListener("click", () => {
+      if (!currentResult) return;
+      const existIdx = favorites.findIndex(f => f.src === currentResult.src && f.tgt === currentResult.tgt);
+      if (existIdx >= 0) {
+        favorites.splice(existIdx, 1);
+        showToast("已取消收藏");
+      } else {
+        favorites.unshift(currentResult);
+        showToast("已收藏到複習本 ❤️");
+      }
+      saveData();
+      updateFavBtnState();
+      renderFavorites();
+      renderHistory();
+    });
+
+    speakNormalBtn.addEventListener("click", () => {
+      if (!currentResult) return;
+      speakKorean(currentResult.koForAudio || currentResult.tgt, 1.0);
+    });
+
+    speakSlowBtn.addEventListener("click", () => {
+      if (!currentResult) return;
+      speakKorean(currentResult.koForAudio || currentResult.tgt, 0.55);
+    });
+
+    clearFavBtn.addEventListener("click", () => {
+      if (favorites.length === 0) return;
+      if (confirm("確定要清空所有收藏嗎？")) {
+        favorites = [];
+        saveData();
+        updateFavBtnState();
+        renderFavorites();
+        renderHistory();
+      }
+    });
+
+    clearHistoryBtn.addEventListener("click", () => {
+      if (historyList.length === 0) return;
+      if (confirm("確定要清空歷史紀錄嗎？")) {
+        historyList = [];
+        saveData();
+        renderHistory();
+      }
+    });
+
+    // 底部導覽切換
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const tab = btn.dataset.tab;
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-page").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(`page-${tab}`).classList.add("active");
+        if (tab === "favorites") renderFavorites();
+        if (tab === "history") renderHistory();
+      });
+    });
+
+    // 初始化快捷標籤
+    function initQuickChips() {
+      const sample = BUILTIN_DICT.slice(0, 8);
+      quickChips.innerHTML = sample.map(item =>
+        `<button class="chip" data-zh="${item.zh}">${item.zh}</button>`
+      ).join("");
+      quickChips.querySelectorAll(".chip").forEach(chip => {
+        chip.addEventListener("click", () => {
+          direction = "zh-to-ko";
+          fromLangLabel.textContent = "🇹🇼 中文";
+          toLangLabel.textContent = "🇰🇷 韓文";
+          inputText.value = chip.dataset.zh;
+          clearInputBtn.style.display = "flex";
+          doTranslate();
+        });
+      });
+    }
+
+    initQuickChips();
+    renderFavorites();
+    renderHistory();
+  </script>
+</body>
+</html>
